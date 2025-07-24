@@ -7,9 +7,9 @@ const sessionId = 'abcdefg';
 
 const defaultFormValues = {
   deviceId: "22125719601",
-  mqttHost: "ws://103.21.151.183:9001/mqtt",
-  mqttUser: "admin",
-  mqttPassword: "Elcom@123"
+  mqttHost: "ws://zxs-cs.netbodycamera.com:8083/mqtt",
+  mqttUser: "dev1",
+  mqttPassword: "dev1"
 }
 
 const App = () => {
@@ -48,10 +48,11 @@ const App = () => {
 
   const handleOffer = async (offer, deviceTopic) => {
     const iceServers = [
+      { urls: "stun:120.26.124.232:3478" },
       { 
-        urls: ['turn:103.21.151.177:3478'],
-        username: 'vms',
-        credential: 'elcom123',
+        urls: 'turn:120.26.124.232:3478',
+        username: 'webrtc-1',
+        credential: 'A7mKp2L9xQ4Zn3T8',
         credentialType: 'password'
       }
     ]
@@ -70,9 +71,7 @@ const App = () => {
           sub: 'candidate',
           id: dataRef.current.id,
           reply: dataRef.current.replyTopic,
-          params: {
-            candidate: event.candidate
-          }
+          params: event.candidate
         };
         clientRef.current.publish(deviceTopic, JSON.stringify(candidateMsg));
       }
@@ -80,6 +79,7 @@ const App = () => {
 
     await peer.setRemoteDescription(new RTCSessionDescription(offer));
     const answer = await peer.createAnswer();
+    console.log('createAnswer: ', answer);
     await peer.setLocalDescription(answer);
 
     const sdpMsg = {
